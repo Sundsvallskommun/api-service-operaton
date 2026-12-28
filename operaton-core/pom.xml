@@ -24,8 +24,6 @@
 		<!--
 			Core provides the embeddable Operaton engine + REST API
 			(/engine-rest/*) so external-task clients can poll the engine.
-			The Cockpit / Tasklist / Admin webapps (/operaton/*) are opt-in
-			via the operaton-webapp module.
 		-->
 		<dependency>
 			<groupId>org.operaton.bpm.springboot</groupId>

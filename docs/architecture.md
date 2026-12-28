@@ -11,15 +11,14 @@ TODO: list the services that call this one. Known: api-service-caremanagement ev
 
 ## Modules
 
-|        Module         |                                                                        Role                                                                        |
-|-----------------------|----------------------------------------------------------------------------------------------------------------------------------------------------|
-| `operaton-app`        | The Spring Boot application. Pulls in every other module, holds `application.yml`, the Flyway migrations and the integration tests                 |
-| `operaton-core`       | The engine (`operaton-bpm-spring-boot-starter-rest`) and the optional CORS configuration                                                           |
-| `operaton-deployment` | `/deployments`: upload, list and delete BPMN and DMN files                                                                                         |
-| `operaton-process`    | `/process-definitions`, `/process-instances`, `/message`                                                                                           |
-| `operaton-decision`   | `/decision-definitions`: read and evaluate DMN decisions                                                                                           |
-| `operaton-workers`    | The worker framework (`AbstractTopicWorker`, `@TopicWorker`, `TopicRegistry`), the topic catalog at `/topics` and the example `log-message` worker |
-| `operaton-webapp`     | Operaton Cockpit, Tasklist and Admin (`operaton-bpm-spring-boot-starter-webapp`). Leave the dependency out of `operaton-app` to run without them   |
+|        Module         |                                                                                                          Role                                                                                                           |
+|-----------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `operaton-app`        | The Spring Boot application. Pulls in every other module and Operaton Cockpit, Tasklist and Admin (`operaton-bpm-spring-boot-starter-webapp`), holds `application.yml`, the Flyway migrations and the integration tests |
+| `operaton-core`       | The engine (`operaton-bpm-spring-boot-starter-rest`) and the optional CORS configuration                                                                                                                                |
+| `operaton-deployment` | `/deployments`: upload, list and delete BPMN and DMN files                                                                                                                                                              |
+| `operaton-process`    | `/process-definitions`, `/process-instances`, `/message`                                                                                                                                                                |
+| `operaton-decision`   | `/decision-definitions`: read and evaluate DMN decisions                                                                                                                                                                |
+| `operaton-workers`    | The worker framework (`AbstractTopicWorker`, `@TopicWorker`, `TopicRegistry`), the topic catalog at `/topics` and the example `log-message` worker                                                                      |
 
 Each module registers itself through `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports`
 and a `*AutoConfiguration` class that component-scans its own package.
@@ -63,7 +62,7 @@ All paths are under `/{municipalityId}`.
 | `POST /decision-definitions/evaluate`                                                               | `DecisionService.evaluateDecisionByKey` on the latest version                               |
 | `GET /topics`, `GET /topics/{topic}`, `GET /topics/templates`                                       | `TopicRegistry`: the worker catalog, and the same as bpmn-js element templates              |
 
-The starter also serves Operaton's own REST API and, with `operaton-webapp`, Cockpit. TODO: confirm the paths
+The starters also serve Operaton's own REST API and Cockpit. TODO: confirm the paths
 (`/engine-rest`, `/operaton/app`) and what protects them in each environment.
 
 ## Worker topics

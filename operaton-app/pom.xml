@@ -37,8 +37,8 @@
 			<artifactId>operaton-workers</artifactId>
 		</dependency>
 		<dependency>
-			<groupId>se.sundsvall</groupId>
-			<artifactId>operaton-webapp</artifactId>
+			<groupId>org.operaton.bpm.springboot</groupId>
+			<artifactId>operaton-bpm-spring-boot-starter-webapp</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>se.sundsvall.dept44</groupId>

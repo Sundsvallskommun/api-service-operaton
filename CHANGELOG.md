@@ -5,6 +5,7 @@ Every change to the service, newest date first. One short line per change.
 ## 2026-12-28
 
 - Remove the messaging, support-management, care-management, financial-aid and financial assistance workers and their configuration.
+- Fold the `operaton-webapp` module into `operaton-app`.
 
 ## 2026-11-26
 

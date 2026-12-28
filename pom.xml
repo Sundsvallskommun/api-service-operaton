@@ -18,7 +18,6 @@
 		<module>operaton-decision</module>
 		<module>operaton-deployment</module>
 		<module>operaton-process</module>
-		<module>operaton-webapp</module>
 		<module>operaton-workers</module>
 	</modules>
 	<properties>
@@ -55,11 +54,6 @@
 			<dependency>
 				<groupId>se.sundsvall</groupId>
 				<artifactId>operaton-workers</artifactId>
-				<version>${project.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>se.sundsvall</groupId>
-				<artifactId>operaton-webapp</artifactId>
 				<version>${project.version}</version>
 			</dependency>
 			<dependency>
