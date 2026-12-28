@@ -12,12 +12,10 @@ Known clients: pw-alkt, pw-e-signing, pw-parking-permit, pw-paratransit, pw-land
 through `/engine-rest`. TODO: api-service-caremanagement still calls `POST /{municipalityId}/decision-definitions/evaluate`,
 which is gone, and has to move to `/engine-rest/decision-definition/key/{key}/evaluate`.
 
-## Modules
+## Code
 
-|     Module      |                                                                                                              Role                                                                                                               |
-|-----------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `operaton-app`  | The Spring Boot application. Pulls in `operaton-core` and Cockpit, Tasklist and Admin (`operaton-bpm-spring-boot-starter-webapp`), holds the engine plugins, `application.yml`, the Flyway migrations and the integration tests |
-| `operaton-core` | The engine and its REST API (`operaton-bpm-spring-boot-starter-rest`), Spin JSON support and the database starter                                                                                                               |
+One Maven project. The engine, its REST API and Cockpit come from the Operaton starters in `pom.xml`. The service's own
+code is the engine plugins and their configuration in `src/main/java/se/sundsvall/operaton/app/configuration/`.
 
 ## Cross-cutting rules
 
@@ -26,11 +24,11 @@ which is gone, and has to move to `/engine-rest/decision-definition/key/{key}/ev
 - **Service tasks are external tasks.** A model names a topic, and the worker for that topic polls the engine for it.
   Nothing in a model calls Java code directly.
 - **A string variable holds at most 4000 characters.** The engine stores it in a `varchar(4000)` column.
-  `VariableSizeGuardPlugin` in `operaton-app` fails a longer write with the variable's name instead of a persistence
+  `VariableSizeGuardPlugin` fails a longer write with the variable's name instead of a persistence
   error. Keep large data in the service that owns it and carry a reference.
-- **Named variables leave no history.** `SensitiveVariableHistoryPlugin` in `operaton-app` keeps the variables listed
+- **Named variables leave no history.** `SensitiveVariableHistoryPlugin` keeps the variables listed
   in `operaton.history.suppressed-variables` out of the engine's history tables, which nothing prunes.
-- **Request and response bodies are never logged.** `PayloadLoggerSilencer` in `operaton-app` turns dept44's payload
+- **Request and response bodies are never logged.** `PayloadLoggerSilencer` turns dept44's payload
   logger off, since process variables can carry personnummer and agency data.
 - **The engine requires `READ_COMMITTED`.** The service does not set it. See Database Initialization in `README.md`.
 

@@ -7,7 +7,7 @@ These rules apply to every change under `docs/` and keep its structure the same 
 ```
 docs/
   README.md          index, one line per document
-  architecture.md    modules, cross-cutting rules, endpoints, deploying models
+  architecture.md    code, cross-cutting rules, endpoints, deploying models
   adr/               decision records, created with the first record
   todo/              known work not done yet, one file per kind
 ```
@@ -35,7 +35,7 @@ Each fact has one home. The documentation links to the others instead of restati
 ## Writing
 
 - Plain Markdown in English. Describe flows as numbered lists or tables.
-- Reference code by repository-relative path, e.g. `operaton-app/src/main/java/.../VariableSizeGuardPlugin.java`.
+- Reference code by repository-relative path, e.g. `src/main/java/.../VariableSizeGuardPlugin.java`.
 - Mark anything you could not verify from the code as `TODO:` followed by what is missing.
 
 ## Decision records

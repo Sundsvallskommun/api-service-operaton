@@ -14,7 +14,7 @@ import static java.util.Optional.ofNullable;
 /**
  * Registers {@link BoundedStringValueSerializer} ahead of the engine's own, so every string variable is length-checked
  * on the way in — whichever route writes it: a worker completing a task, a process start, a message correlation, a
- * variable modification through {@code ProcessResource}, or a BPMN output mapping.
+ * variable modification through {@code /engine-rest}, or a BPMN output mapping.
  *
  * <p>
  * Registered as a {@code customPre} serializer, which is the documented way to put a serializer ahead of a built-in:

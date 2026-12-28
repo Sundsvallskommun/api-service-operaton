@@ -9,7 +9,8 @@ import org.springframework.core.env.MapPropertySource;
 
 /**
  * Forces dept44's {@code se.sundsvall.dept44.payload} logger to OFF, suppressing Zalando Logbook request/response body
- * logging that would otherwise leak sensitive data (e.g. financial-aid agency payloads). Registered via
+ * logging that would otherwise leak the process variables in {@code /engine-rest} calls, which carry personnummer and
+ * agency data. Registered via
  * {@code META-INF/spring.factories} so it outranks dept44's
  * {@code classpath:/config/application.properties}; {@code application.yml} overrides and
  * {@code spring.autoconfigure.exclude} both lose that precedence fight.
