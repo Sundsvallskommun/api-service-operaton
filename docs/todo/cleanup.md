@@ -4,9 +4,10 @@ Code and documentation that work but should be simpler or more accurate.
 
 ## Code
 
-- The Flyway migration `V1_0__add_shedlock_table.sql` creates a `shedlock` table that nothing uses since the service
-  stopped running scheduled workers. Done when a new migration drops it, or Flyway goes if no migration is left that
-  the service needs. Code: `src/main/resources/db/migration/`.
+- Flyway only creates and then drops the unused `shedlock` table (`V1_0` and `V1_1`); the engine creates its own
+  tables. Once `V1_1` has run in every environment, remove Flyway, `spring.flyway.enabled` and
+  `src/main/resources/db/migration/`. Done when the service starts without Flyway and `README.md` no longer describes
+  it. `flyway_schema_history` stays in each database until someone drops it by hand.
 
 ## Documentation
 

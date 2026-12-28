@@ -7,6 +7,7 @@ Every change to the service, newest date first. One short line per change.
 - Remove the messaging, support-management, care-management, financial-aid and financial assistance workers and their configuration.
 - Fold the `operaton-webapp` module into `operaton-app`.
 - Merge `operaton-app` and `operaton-core` into one Maven project, built as `api-service-operaton-1.0.jar`.
+- Drop the unused `shedlock` table.
 - Stop suppressing history for `financialAidBasis` and `coApplicantFinancialAidBasis`, which nothing writes any more.
 - Remove the `/{municipalityId}` REST API and the topic catalog; clients use Operaton's REST API at `/engine-rest`.
 
