@@ -2,26 +2,24 @@
 
 api-service-operaton runs an embedded Operaton BPMN and DMN engine for the Sundsvall microservice landscape. Clients
 deploy process and decision models at runtime, start and steer process instances, and evaluate decisions through a
-REST API. The service tasks in those models are external tasks, and the workers that serve them run in this service
-too, calling other api-service-* services.
+REST API. The service tasks in those models are external tasks. The workers that serve them run in the process
+worker services (pw-*), which poll the engine's own REST API; this service holds only the worker framework and an
+example worker. See [adr/0001-workers-live-in-process-worker-services.md](adr/0001-workers-live-in-process-worker-services.md).
 
-TODO: list the services that call this one. Known from the Drakel work: api-service-caremanagement starts the
-financial assistance processes and correlates messages to them.
+TODO: list the services that call this one. Known: api-service-caremanagement evaluates decisions through
+`POST /decision-definitions/evaluate`, and pw-drakel runs the financial assistance processes through `/engine-rest`.
 
 ## Modules
 
-|                Module                |                                                                                   Role                                                                                    |
-|--------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `operaton-app`                       | The Spring Boot application. Pulls in every other module, holds `application.yml`, the Flyway migrations and the integration tests                                        |
-| `operaton-core`                      | The engine (`operaton-bpm-spring-boot-starter-rest`) and the optional CORS configuration                                                                                  |
-| `operaton-deployment`                | `/deployments`: upload, list and delete BPMN and DMN files                                                                                                                |
-| `operaton-process`                   | `/process-definitions`, `/process-instances`, `/message`                                                                                                                  |
-| `operaton-decision`                  | `/decision-definitions`: read and evaluate DMN decisions                                                                                                                  |
-| `operaton-workers`                   | The worker framework (`AbstractTopicWorker`, `@TopicWorker`, `TopicRegistry`), the topic catalog at `/topics` and the example `log-message` worker                        |
-| `operaton-workers-<integration>`     | One module per external system: its Feign client, its configuration and the workers that call it. See [integrations/](integrations/)                                      |
-| `operaton-workers-financialaid`      | The FinancialAid client and the income rules (`rules/`) that read SSBTEK and classify incomes with the engine's DMN decisions. Serves no topic of its own                 |
-| `operaton-workers-ekonomisktbistand` | Workers for the financial assistance process that combine several integrations. Uses the clients of `operaton-workers-caremanagement` and `operaton-workers-financialaid` |
-| `operaton-webapp`                    | Operaton Cockpit, Tasklist and Admin (`operaton-bpm-spring-boot-starter-webapp`). Leave the dependency out of `operaton-app` to run without them                          |
+|        Module         |                                                                        Role                                                                        |
+|-----------------------|----------------------------------------------------------------------------------------------------------------------------------------------------|
+| `operaton-app`        | The Spring Boot application. Pulls in every other module, holds `application.yml`, the Flyway migrations and the integration tests                 |
+| `operaton-core`       | The engine (`operaton-bpm-spring-boot-starter-rest`) and the optional CORS configuration                                                           |
+| `operaton-deployment` | `/deployments`: upload, list and delete BPMN and DMN files                                                                                         |
+| `operaton-process`    | `/process-definitions`, `/process-instances`, `/message`                                                                                           |
+| `operaton-decision`   | `/decision-definitions`: read and evaluate DMN decisions                                                                                           |
+| `operaton-workers`    | The worker framework (`AbstractTopicWorker`, `@TopicWorker`, `TopicRegistry`), the topic catalog at `/topics` and the example `log-message` worker |
+| `operaton-webapp`     | Operaton Cockpit, Tasklist and Admin (`operaton-bpm-spring-boot-starter-webapp`). Leave the dependency out of `operaton-app` to run without them   |
 
 Each module registers itself through `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports`
 and a `*AutoConfiguration` class that component-scans its own package.
@@ -45,9 +43,7 @@ and a `*AutoConfiguration` class that component-scans its own package.
 - **Named variables leave no history.** `SensitiveVariableHistoryPlugin` in `operaton-app` keeps the variables listed
   in `operaton.history.suppressed-variables` out of the engine's history tables, which nothing prunes.
 - **Request and response bodies are never logged.** `PayloadLoggerSilencer` in `operaton-app` turns dept44's payload
-  logger off, since the workers carry personnummer and agency data.
-- **Calls to care-management are signed as the engine.** They carry `X-Sent-By: operaton; type=custom`, which
-  care-management writes into its errand event log. See [care-management](integrations/care-management.md).
+  logger off, since process variables can carry personnummer and agency data.
 - **The engine requires `READ_COMMITTED`.** The service does not set it. See Database Initialization in `README.md`.
 
 ## Endpoints
@@ -74,22 +70,15 @@ The starter also serves Operaton's own REST API and, with `operaton-webapp`, Coc
 
 `GET /{municipalityId}/topics` lists the input and output variables of each topic.
 
-|                            Topic                             |                                           Calls                                           |                                                     Does                                                      |
-|--------------------------------------------------------------|-------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------|
-| `log-message`                                                | Nothing                                                                                   | Logs a variable. Example worker                                                                               |
-| `send-email`, `send-sms`                                     | [Messaging](integrations/messaging.md)                                                    | Sends an email or SMS                                                                                         |
-| `create-support-errand`                                      | [SupportManagement](integrations/support-management.md)                                   | Creates an errand                                                                                             |
-| `create-care-errand`, `update-errand`, `add-errand-decision` | [CareManagement](integrations/care-management.md)                                         | Creates or updates an errand, records a decision on it                                                        |
-| `create-actualisation`                                       | CareManagement                                                                            | Creates the Lifecare actualisation for a financial assistance errand                                          |
-| `check-payment-status`                                       | CareManagement                                                                            | Reads whether the errand's Lifecare payments have been made, and whether they are overdue                     |
-| `create-errand-notification`                                 | CareManagement                                                                            | Notifies the errand's assigned caseworker                                                                     |
-| `prepare-income-basis`                                       | CareManagement, [FinancialAid](integrations/financial-aid.md), the engine's DMN decisions | Reads the household's SSBTEK, classifies the incomes and posts them to CareManagement's normberäkning prepare |
+|     Topic     |  Calls  |              Does               |
+|---------------|---------|---------------------------------|
+| `log-message` | Nothing | Logs a variable. Example worker |
 
 ### Adding a worker
 
-1. Put it in the module of the system it calls, or in a new `operaton-workers-<integration>` module added to
-   `operaton-app/pom.xml`. A worker that calls several systems for one process goes in that process's module, such
-   as `operaton-workers-ekonomisktbistand`.
+1. Check that it belongs here and not in a pw-* service, see
+   [adr/0001](adr/0001-workers-live-in-process-worker-services.md). Put it in a new `operaton-workers-<integration>`
+   module added to `operaton-app/pom.xml`, with an integration file under `docs/integrations/`.
 2. Extend `AbstractTopicWorker` and implement `handle`, which returns the output variables.
 3. Annotate the class with `@TopicWorker` (topic, description, input and output variables) and `@Component`.
 4. Call `processTasks()` from a method annotated with `@Dept44Scheduled`, with the cron read from
@@ -109,6 +98,4 @@ through the engine's own REST API.
 - The deployment name matters to tooling that looks deployments up by name, not to the engine.
 - Deleting a decision from a DMN file and deploying the file again does not remove it from the engine. The
   older deployment still holds it, and it stays the latest version of that key.
-- `prepare-income-basis` evaluates `Decision_inkomstRalista`, `Decision_inkomstTroskel` and
-  `Decision_ssbtekSvarKvalitet` by key, so a DMN with those keys must be deployed before the worker runs.
 

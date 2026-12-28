@@ -14,8 +14,8 @@ docs/
 ```
 
 - An integration file is named after the integration's key under `integration:` in
-  `operaton-app/src/main/resources/application.yml` (`care-management.md`, `messaging.md`), and follows the sections
-  of the existing files.
+  `operaton-app/src/main/resources/application.yml` (`integration.messaging` → `messaging.md`), with the sections
+  Used by, Calls, Authentication, Code and configuration, and Behaviour worth knowing.
 - A new subdirectory starts once it has at least two files; until then the file sits directly in `docs/`.
 - File names are kebab-case. Decision records are named `adr/NNNN-short-title.md`, numbered from `0001`.
 - Every file added, renamed or removed is reflected in `docs/README.md` in the same change.

@@ -1,44 +1,12 @@
 [
 	{
-		"id": "se.sundsvall.operaton.SendEmail",
-		"name": "Send Email"
-	},
-	{
-		"id": "se.sundsvall.operaton.SendSms",
-		"name": "Send Sms"
-	},
-	{
-		"id": "se.sundsvall.operaton.CreateSupportErrand",
-		"name": "Create Support Errand"
-	},
-	{
-		"id": "se.sundsvall.operaton.CreateCareErrand",
-		"name": "Create Care Errand"
-	},
-	{
-		"id": "se.sundsvall.operaton.UpdateErrand",
-		"name": "Update Errand"
-	},
-	{
-		"id": "se.sundsvall.operaton.AddErrandDecision",
-		"name": "Add Errand Decision"
-	},
-	{
-		"id": "se.sundsvall.operaton.CreateErrandNotification",
-		"name": "Create Errand Notification"
-	},
-	{
-		"id": "se.sundsvall.operaton.CreateActualisation",
-		"name": "Create Actualisation"
-	},
-	{
 		"$schema": "https://unpkg.com/@camunda/element-templates-json-schema/resources/schema.json",
 		"appliesTo": [
 			"bpmn:ServiceTask"
 		],
-		"description": "Prepares the EB income basis in one step: resolves the household's personal numbers from careM, reads SSBTEK for applicant and co-applicant, evaluates the income rules (allow list, thresholds, period rules and the seasonal studiehjälp rule via the published DMNs) and posts the classified incomes and warnings to careM's normberäkning prepare. Nothing but the ssbtekError flag becomes a process variable — the agency payload never leaves the worker, because the engine cannot store it and should not keep it.",
-		"id": "se.sundsvall.operaton.PrepareIncomeBasis",
-		"name": "Prepare Income Basis",
+		"description": "Logs a message from a process variable",
+		"id": "se.sundsvall.operaton.LogMessage",
+		"name": "Log Message",
 		"properties": [
 			{
 				"binding": {
@@ -58,104 +26,19 @@
 				"editable": false,
 				"label": "Topic",
 				"type": "String",
-				"value": "prepare-income-basis"
+				"value": "log-message"
 			},
 			{
 				"binding": {
-					"name": "municipalityId",
+					"name": "message",
 					"type": "camunda:inputParameter"
 				},
 				"constraints": {
 					"notEmpty": true
 				},
-				"label": "Municipality Id",
-				"type": "String"
-			},
-			{
-				"binding": {
-					"name": "namespace",
-					"type": "camunda:inputParameter"
-				},
-				"constraints": {
-					"notEmpty": true
-				},
-				"label": "Namespace",
-				"type": "String"
-			},
-			{
-				"binding": {
-					"name": "errandId",
-					"type": "camunda:inputParameter"
-				},
-				"constraints": {
-					"notEmpty": true
-				},
-				"label": "Errand Id",
-				"type": "String"
-			},
-			{
-				"binding": {
-					"name": "applicant",
-					"type": "camunda:inputParameter"
-				},
-				"constraints": {
-					"notEmpty": true
-				},
-				"label": "Applicant",
-				"type": "String"
-			},
-			{
-				"binding": {
-					"name": "coApplicant",
-					"type": "camunda:inputParameter"
-				},
-				"constraints": {
-					"notEmpty": true
-				},
-				"label": "Co Applicant",
-				"type": "String"
-			},
-			{
-				"binding": {
-					"name": "applicationMonth",
-					"type": "camunda:inputParameter"
-				},
-				"constraints": {
-					"notEmpty": true
-				},
-				"label": "Application Month",
-				"type": "String"
-			},
-			{
-				"binding": {
-					"name": "fromDate",
-					"type": "camunda:inputParameter"
-				},
-				"constraints": {
-					"notEmpty": true
-				},
-				"label": "From Date",
-				"type": "String"
-			},
-			{
-				"binding": {
-					"name": "toDate",
-					"type": "camunda:inputParameter"
-				},
-				"constraints": {
-					"notEmpty": true
-				},
-				"label": "To Date",
+				"label": "Message",
 				"type": "String"
 			}
 		]
-	},
-	{
-		"id": "se.sundsvall.operaton.CheckPaymentStatus",
-		"name": "Check Payment Status"
-	},
-	{
-		"id": "se.sundsvall.operaton.LogMessage",
-		"name": "Log Message"
 	}
 ]

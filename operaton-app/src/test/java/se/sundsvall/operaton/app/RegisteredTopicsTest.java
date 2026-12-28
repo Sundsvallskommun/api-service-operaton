@@ -54,16 +54,6 @@ class RegisteredTopicsTest {
 			.toList();
 
 		assertThat(registeredTopics).containsExactlyInAnyOrder(
-			"send-email",
-			"send-sms",
-			"create-support-errand",
-			"create-care-errand",
-			"update-errand",
-			"add-errand-decision",
-			"create-actualisation",
-			"check-payment-status",
-			"create-errand-notification",
-			"prepare-income-basis",
 			"log-message");
 	}
 }

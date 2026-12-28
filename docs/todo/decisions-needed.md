@@ -2,16 +2,6 @@
 
 Behaviour that looks wrong but needs a decision before anyone changes it.
 
-## This branch and `main` serve different topics
-
-This branch adds `prepare-income-basis` and `create-errand-notification`, which the financial assistance models in
-Drakel use. It removes `prepare-normberakning`, `commit-normberakning`, `create-application-normberakning`,
-`fetch-lifecare-supplements`, `fetch-financial-aid-basis` and `evaluate-income-regelverk`, which are still on
-`main`. A model built for one fails at the missing task on an engine built from the other. The pull requests that
-would have merged this branch, #31 and #32, were closed without merging.
-
-Decide whether this branch goes to `main`, and whether any model still running on `main` needs the removed topics.
-
 ## Where the models live
 
 No BPMN or DMN file is kept here, and the financial assistance models exist only in the Drakel engine and a working

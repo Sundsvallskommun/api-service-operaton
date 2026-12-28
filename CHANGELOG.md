@@ -2,6 +2,10 @@
 
 Every change to the service, newest date first. One short line per change.
 
+## 2026-12-28
+
+- Remove the messaging, support-management, care-management, financial-aid and financial assistance workers and their configuration.
+
 ## 2026-11-26
 
 - Add `docs/` with architecture and integration notes, `AGENTS.md` and this changelog.
