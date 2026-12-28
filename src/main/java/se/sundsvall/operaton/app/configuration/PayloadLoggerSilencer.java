@@ -8,12 +8,8 @@ import org.springframework.core.env.ConfigurableEnvironment;
 import org.springframework.core.env.MapPropertySource;
 
 /**
- * Forces dept44's {@code se.sundsvall.dept44.payload} logger to OFF, suppressing Zalando Logbook request/response body
- * logging that would otherwise leak the process variables in {@code /engine-rest} calls, which carry personnummer and
- * agency data. Registered via
- * {@code META-INF/spring.factories} so it outranks dept44's
- * {@code classpath:/config/application.properties}; {@code application.yml} overrides and
- * {@code spring.autoconfigure.exclude} both lose that precedence fight.
+ * Turns dept44's payload logger off, since process variables carry personal data. An EnvironmentPostProcessor because
+ * dept44's classpath:/config/application.properties outranks application.yml.
  */
 public class PayloadLoggerSilencer implements EnvironmentPostProcessor {
 

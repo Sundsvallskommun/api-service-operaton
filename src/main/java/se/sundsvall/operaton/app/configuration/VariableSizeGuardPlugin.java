@@ -12,18 +12,7 @@ import org.springframework.stereotype.Component;
 import static java.util.Optional.ofNullable;
 
 /**
- * Registers {@link BoundedStringValueSerializer} ahead of the engine's own, so every string variable is length-checked
- * on the way in — whichever route writes it: a worker completing a task, a process start, a message correlation, a
- * variable modification through {@code /engine-rest}, or a BPMN output mapping.
- *
- * <p>
- * Registered as a {@code customPre} serializer, which is the documented way to put a serializer ahead of a built-in:
- * the engine picks a serializer for a value by walking the list in registration order, and custom-pre entries are added
- * before the built-ins. Reading is unaffected — the class extends the built-in and changes nothing about how a stored
- * value comes back.
- *
- * <p>
- * Shaped after {@link SensitiveVariableHistoryPlugin}, and it runs in the same {@code preInit} window.
+ * Registers BoundedStringValueSerializer as a customPre serializer, which puts it ahead of the built-in one.
  */
 @Component
 public class VariableSizeGuardPlugin extends AbstractProcessEnginePlugin {
