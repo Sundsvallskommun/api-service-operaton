@@ -23,7 +23,7 @@ import org.springframework.stereotype.Component;
  * default. The configuration looked right, the payloads kept being written, and the outage it was written to fix
  * stayed open. Reading the resolved level cannot miss, whatever history is set to.</li>
  * <li><strong>It cannot stop the engine starting.</strong> The engine compares the active level's id against the one
- * stored in {@code ACT_GE_PROPERTY} and refuses to start on a disagreement, and Operaton 2.1.4 has no
+ * stored in {@code ACT_GE_PROPERTY} and refuses to start on a disagreement, and Operaton has no
  * {@code skipHistoryLevelCheck}. That comparison has already happened by {@code postInit}, and
  * {@link SensitiveVariableHistoryLevel#getId()} reports the wrapped level's id anyway, so this substitution is
  * invisible to it from either side.</li>

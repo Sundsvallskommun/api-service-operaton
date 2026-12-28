@@ -81,12 +81,13 @@ Configuration is crucial for the application to run successfully. Ensure all nec
   ```yaml
   operaton:
     history:
-      suppressed-variables: financialAidBasis,coApplicantFinancialAidBasis
+      suppressed-variables: aVariable,anotherVariable
     variables:
       max-string-length: 4000
   ```
 
-  `suppressed-variables` lists process variables the engine writes no history for. `max-string-length` is the
+  `suppressed-variables` lists process variables the engine writes no history for, by name across every tenant. It
+  is empty by default. `max-string-length` is the
   longest string variable the engine accepts; a longer one fails naming the variable. The engine's column holds 4000
   characters, so a higher value only moves the failure to the database.
 

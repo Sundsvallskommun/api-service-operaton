@@ -16,23 +16,18 @@ import org.operaton.bpm.engine.impl.persistence.entity.VariableInstanceEntity;
  * decision can be made on the variable's name.
  *
  * <p>
- * It exists for the SSBTEK basis. {@code financialAidBasis} is a ~4 kB JSON document carrying a person's personnummer,
- * agency income, vehicle ownership and residence-permit decisions, and every write of it was landing in
- * {@code ACT_HI_DETAIL} — a table nothing prunes and gallring never reaches. That is the same exposure
- * {@link PayloadLoggerSilencer} exists to prevent in the logs, with a longer life. It also broke the process outright:
- * {@code ACT_HI_DETAIL.TEXT_} is {@code varchar(4000)}, the payload grew past it, and every {@code fetch_ssbtek}
- * completion died with {@code Data too long for column 'TEXT_'} — the runtime write succeeded, the history insert
- * failed, and the shared transaction rolled the task back.
+ * It is for variables that carry personal data. Every write of a variable lands in {@code ACT_HI_DETAIL}, a table
+ * nothing prunes and gallring never reaches, which is the same exposure {@link PayloadLoggerSilencer} prevents in the
+ * logs, with a longer life.
  *
  * <p>
- * The runtime variable is untouched, so downstream tasks read it exactly as before. That matters: a transient variable
- * would have solved the column problem too, but transient variables never leave their own transaction and
- * {@code EvaluateIncomeRulesWorker} reads this one from a later one.
+ * The runtime variable is untouched, so a later task reads it as before. A transient variable would also stay out of
+ * history, but it never leaves its own transaction.
  *
  * <p>
  * {@link #getId()} deliberately reports the wrapped level's id. The engine stores the active level's <em>id</em> in
- * {@code ACT_GE_PROPERTY} and refuses to start when it disagrees with the configured one, and there is no
- * {@code skipHistoryLevelCheck} in Operaton 2.1.4. Reporting the delegate's id makes this a substitution rather than a
+ * {@code ACT_GE_PROPERTY} and refuses to start when it disagrees with the configured one, and Operaton has no
+ * {@code skipHistoryLevelCheck}. Reporting the delegate's id makes this a substitution rather than a
  * new level, so an engine with data keeps starting and no property row has to be edited by hand.
  */
 public class SensitiveVariableHistoryLevel extends AbstractHistoryLevel {
