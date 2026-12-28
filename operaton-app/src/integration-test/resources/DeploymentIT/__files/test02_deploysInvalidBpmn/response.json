@@ -1,5 +1,0 @@
-{
-	"title": "Internal Server Error",
-	"status": 500,
-	"detail": "${json-unit.regex}Failed to deploy BPMN file: .*"
-}

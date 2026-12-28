@@ -1,6 +1,6 @@
 # Operaton
 
-_Provides an Operaton BPMN process engine with APIs for managing deployments, process instances and a self-documenting catalog of external task workers that can be used as building blocks in BPMN process models._
+_Runs a shared Operaton BPMN and DMN engine. Clients deploy models, run process instances, evaluate decisions and poll external tasks through Operaton's REST API._
 
 ## Getting Started
 
@@ -38,35 +38,17 @@ This microservice calls no other services.
 
 ## API Documentation
 
-Access the API documentation via Swagger UI:
+The API is Operaton's REST API at `/engine-rest`, documented by Operaton. Cockpit, Tasklist and Admin are at `/operaton/app/`.
 
-- **Swagger UI:** [http://localhost:8080/api-docs](http://localhost:8080/api-docs)
-
-Architecture and integration notes are in [docs/](docs/README.md).
+Architecture notes are in [docs/](docs/README.md).
 
 ## Usage
-
-### API Endpoints
-
-Refer to the [API Documentation](#api-documentation) for detailed information on available endpoints. The service exposes four endpoint groups, all scoped by `{municipalityId}`:
-
-- **Deployments** (`/{municipalityId}/deployments`) — upload and list BPMN/DMN files
-- **Processes** (`/{municipalityId}/process-definitions`, `/{municipalityId}/process-instances`) — start and inspect process instances
-- **Topics** (`/{municipalityId}/topics`) — catalog of available external task workers with their input/output variable contracts
 
 ### Example Request
 
 ```bash
-curl -X GET http://localhost:8080/2281/topics
+curl -X GET http://localhost:8080/engine-rest/engine
 ```
-
-### Available Worker Topics
-
-External task workers are registered automatically at startup via the `@TopicWorker` annotation and become available as reusable building blocks in BPMN process models. The live catalog is always reachable at `GET /{municipalityId}/topics`.
-
-|     Topic     |               Purpose               | Input variables | Output variables |
-|---------------|-------------------------------------|-----------------|------------------|
-| `log-message` | Example worker that logs a variable | `message`       | —                |
 
 ## Configuration
 
@@ -108,17 +90,9 @@ Configuration is crucial for the application to run successfully. Ensure all nec
   longest string variable the engine accepts; a longer one fails naming the variable. The engine's column holds 4000
   characters, so a higher value only moves the failure to the database.
 
-- **Scheduler:**
-
-  ```yaml
-  scheduler:
-    logger-worker:
-      cron: "*/5 * * * * *"
-  ```
-
 ### Database Initialization
 
-The project is set up with [Flyway](https://github.com/flyway/flyway) for database migrations. Flyway is enabled by default and will populate the required schema (including the `shedlock` table used by scheduled workers) on application startup.
+The project is set up with [Flyway](https://github.com/flyway/flyway) for database migrations. Flyway is enabled by default and runs on application startup. The engine creates its own tables.
 
 ```yaml
 spring:

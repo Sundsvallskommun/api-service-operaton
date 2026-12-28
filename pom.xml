@@ -15,10 +15,6 @@
 	<modules>
 		<module>operaton-app</module>
 		<module>operaton-core</module>
-		<module>operaton-decision</module>
-		<module>operaton-deployment</module>
-		<module>operaton-process</module>
-		<module>operaton-workers</module>
 	</modules>
 	<properties>
 		<operaton.spring-boot.version>2.2.2</operaton.spring-boot.version>
@@ -34,26 +30,6 @@
 			<dependency>
 				<groupId>se.sundsvall</groupId>
 				<artifactId>operaton-core</artifactId>
-				<version>${project.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>se.sundsvall</groupId>
-				<artifactId>operaton-deployment</artifactId>
-				<version>${project.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>se.sundsvall</groupId>
-				<artifactId>operaton-process</artifactId>
-				<version>${project.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>se.sundsvall</groupId>
-				<artifactId>operaton-decision</artifactId>
-				<version>${project.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>se.sundsvall</groupId>
-				<artifactId>operaton-workers</artifactId>
 				<version>${project.version}</version>
 			</dependency>
 			<dependency>

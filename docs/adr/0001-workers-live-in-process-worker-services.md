@@ -23,16 +23,14 @@ services that the running processes never needed.
 
 ## Decision
 
-Workers that call other services live in the pw-* service that owns the process. This service keeps the engine, the
-REST facade, the worker framework, the topic catalog and the example `log-message` worker. The integration modules
-are removed.
+Workers live in the pw-* service that owns the process, and this service runs none. The integration modules are
+removed. The worker framework, the topic catalog and the example `log-message` worker went with the REST facade, see
+[0002](0002-engine-rest-is-the-api.md).
 
 ## Consequences
 
 - The service calls no other api-service-* and needs no client credentials.
 - A model that still names one of the removed topics stops at that task and waits. The engine raises no incident for
   it, so check for open external tasks on the removed topics before deploying this to an environment.
-- Bringing a worker back means a new `operaton-workers-<integration>` module, see Adding a worker in
-  [architecture.md](../architecture.md#adding-a-worker). Do that only for a worker that more than one process needs
-  and no pw-* service owns.
+- A worker that no pw-* service owns needs a new home. Running it here means writing a worker framework again.
 

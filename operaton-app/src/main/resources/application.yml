@@ -24,6 +24,3 @@ operaton:
 # login on a Cockpit reachable from outside. An environment that wants a Cockpit admin sets
 # OPERATON_BPM_ADMIN_USER_ID and OPERATON_BPM_ADMIN_USER_PASSWORD (the engine creates the user once, on a database
 # that lacks it); a user that already exists is left as it is.
-scheduler:
-  logger-worker:
-    cron: "*/5 * * * * *"
