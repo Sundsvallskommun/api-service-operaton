@@ -1,0 +1,19 @@
+#========================================
+# General settings
+#========================================
+logging:
+  level:
+    root: INFO
+openapi:
+  name: ${spring.application.name}
+  title: ${spring.application.name}
+  version: '@project.version@'
+spring:
+  application:
+    name: api-service-operaton
+  flyway:
+    enabled: true
+# No admin user is configured here. The engine used to create demo/demo on every fresh database, which is a known
+# login on a Cockpit reachable from outside. An environment that wants a Cockpit admin sets
+# OPERATON_BPM_ADMIN_USER_ID and OPERATON_BPM_ADMIN_USER_PASSWORD (the engine creates the user once, on a database
+# that lacks it); a user that already exists is left as it is.

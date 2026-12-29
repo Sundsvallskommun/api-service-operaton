@@ -1,6 +1,6 @@
 # Operaton
 
-_Provides an Operaton BPMN process engine with APIs for managing deployments, process instances and a self-documenting catalog of external task workers (send-email, send-sms, create-support-errand) that can be used as building blocks in BPMN process models._
+_Runs a shared Operaton BPMN and DMN engine. Clients deploy models, run process instances, evaluate decisions and poll external tasks through Operaton's REST API._
 
 ## Getting Started
 
@@ -10,7 +10,6 @@ _Provides an Operaton BPMN process engine with APIs for managing deployments, pr
 - **Maven**
 - **MariaDB**
 - **Git**
-- **[Dependent Microservices](#dependencies)**
 
 ### Installation
 
@@ -27,11 +26,7 @@ _Provides an Operaton BPMN process engine with APIs for managing deployments, pr
 
    **Note:** Ensure all required configurations are set; otherwise, the application may fail to start.
 
-3. **Ensure dependent services are running:**
-
-   If this microservice depends on other services, make sure they are up and accessible. See [Dependencies](#dependencies) for more details.
-
-4. **Build and run the application:**
+3. **Build and run the application:**
 
    ```bash
    mvn spring-boot:run
@@ -39,53 +34,21 @@ _Provides an Operaton BPMN process engine with APIs for managing deployments, pr
 
 ## Dependencies
 
-This microservice depends on the following services:
-
-- **Messaging**
-  - **Purpose:** Sends email and SMS on behalf of BPMN processes via the `send-email` and `send-sms` external task workers.
-  - **Repository:** [api-service-messaging](https://github.com/Sundsvallskommun/api-service-messaging)
-  - **Setup Instructions:** Refer to its documentation for installation and configuration steps.
-- **SupportManagement**
-  - **Purpose:** Creates errands from BPMN processes via the `create-support-errand` external task worker.
-  - **Repository:** [api-service-support-management](https://github.com/Sundsvallskommun/api-service-support-management)
-  - **Setup Instructions:** Refer to its documentation for installation and configuration steps.
-
-Ensure that these services are running and properly configured before starting this microservice.
+This microservice calls no other services.
 
 ## API Documentation
 
-Access the API documentation via Swagger UI:
+The API is Operaton's REST API at `/engine-rest`, documented by Operaton. Cockpit, Tasklist and Admin are at `/operaton/app/`.
 
-- **Swagger UI:** [http://localhost:8080/api-docs](http://localhost:8080/api-docs)
-
-Architecture and integration notes are in [docs/](docs/README.md).
+Architecture notes are in [docs/](docs/README.md).
 
 ## Usage
-
-### API Endpoints
-
-Refer to the [API Documentation](#api-documentation) for detailed information on available endpoints. The service exposes four endpoint groups, all scoped by `{municipalityId}`:
-
-- **Deployments** (`/{municipalityId}/deployments`) — upload and list BPMN/DMN files
-- **Processes** (`/{municipalityId}/process-definitions`, `/{municipalityId}/process-instances`) — start and inspect process instances
-- **Topics** (`/{municipalityId}/topics`) — catalog of available external task workers with their input/output variable contracts
 
 ### Example Request
 
 ```bash
-curl -X GET http://localhost:8080/2281/topics
+curl -X GET http://localhost:8080/engine-rest/engine
 ```
-
-### Available Worker Topics
-
-External task workers are registered automatically at startup via the `@TopicWorker` annotation and become available as reusable building blocks in BPMN process models. The live catalog is always reachable at `GET /{municipalityId}/topics`.
-
-|          Topic          |               Purpose               |                                                  Input variables                                                  | Output variables |
-|-------------------------|-------------------------------------|-------------------------------------------------------------------------------------------------------------------|------------------|
-| `send-email`            | Send email via the Messaging API    | `municipalityId`, `emailAddress`, `subject`, `message`, `senderName`, `senderAddress`                             | `messageId`      |
-| `send-sms`              | Send SMS via the Messaging API      | `municipalityId`, `mobileNumber`, `message`, `sender`                                                             | `messageId`      |
-| `create-support-errand` | Create errand in SupportManagement  | `municipalityId`, `namespace`, `title`, `priority`, `status`, `reporterUserId`, `category`, `type`, `description` | `errandId`       |
-| `log-message`           | Example worker that logs a variable | `message`                                                                                                         | —                |
 
 ## Configuration
 
@@ -118,56 +81,19 @@ Configuration is crucial for the application to run successfully. Ensure all nec
   ```yaml
   operaton:
     history:
-      suppressed-variables: financialAidBasis,coApplicantFinancialAidBasis
+      suppressed-variables: aVariable,anotherVariable
     variables:
       max-string-length: 4000
   ```
 
-  `suppressed-variables` lists process variables the engine writes no history for. `max-string-length` is the
+  `suppressed-variables` lists process variables the engine writes no history for, by name across every tenant. It
+  is empty by default. `max-string-length` is the
   longest string variable the engine accepts; a longer one fails naming the variable. The engine's column holds 4000
   characters, so a higher value only moves the failure to the database.
 
-- **External Service URLs:**
-
-  ```yaml
-  integration:
-    messaging:
-      url: https://your_service_url/messaging
-      connect-timeout: 5
-      read-timeout: 30
-    support-management:
-      url: https://your_service_url/supportmanagement
-      connect-timeout: 5
-      read-timeout: 30
-
-  spring:
-    security:
-      oauth2:
-        client:
-          provider:
-            messaging:
-              token-uri: https://token_url
-            support-management:
-              token-uri: https://token_url
-          registration:
-            messaging:
-              client-id: the-client-id
-              client-secret: the-client-secret
-            support-management:
-              client-id: the-client-id
-              client-secret: the-client-secret
-  ```
-- **Scheduler:**
-
-  ```yaml
-  scheduler:
-    logger-worker:
-      cron: "*/5 * * * * *"
-  ```
-
 ### Database Initialization
 
-The project is set up with [Flyway](https://github.com/flyway/flyway) for database migrations. Flyway is enabled by default and will populate the required schema (including the `shedlock` table used by scheduled workers) on application startup.
+The project is set up with [Flyway](https://github.com/flyway/flyway) for database migrations. Flyway is enabled by default and runs on application startup. The engine creates its own tables.
 
 ```yaml
 spring:
